@@ -3003,6 +3003,23 @@
           throw new Error("Submission failed. Please try again.");
         }
 
+        // Email the booking to the company inbox. A failure here must not affect the saved request.
+        fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({
+            access_key: "089ae951-99c2-49d6-81fa-72ae1a93e113",
+            subject: "New demo booking: " + facility_Name,
+            from_name: "SwiftCare website",
+            name: first_Name + " " + last_Name,
+            email: email_address,
+            phone: phone_number,
+            facility_name: facility_Name,
+            facility_type: facility_Type
+          })
+        }).then(r => { if (!r.ok) console.error("Email notification failed:", r.status); })
+          .catch(e => console.error("Email notification failed:", e));
+
         document.getElementById("modal-form-content").style.display = "none";
         document.getElementById("modal-success").style.display = "block";
 
