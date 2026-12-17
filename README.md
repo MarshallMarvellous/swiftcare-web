@@ -1,2 +1,2 @@
-# swifthealthcare technologie official website and swiftcare directory
+# swifthealthcare technologies official website and swiftcare directory
 Official website for Swiftcare Technologies Ltd.
