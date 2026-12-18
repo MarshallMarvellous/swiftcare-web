@@ -1757,7 +1757,7 @@
 
     .form-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 16px;
     }
 
@@ -1765,6 +1765,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+      min-width: 0;
     }
 
     .form-group label {
@@ -1895,6 +1896,114 @@
 
       .ehr-vitals-grid {
         grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Floating invitation for doctors and nurses */
+    .staff-flag {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      background: var(--green);
+      color: var(--slate);
+      border-radius: 999px;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .staff-flag.show {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+
+    .staff-flag-open {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: 0;
+      color: inherit;
+      font: 600 14px/1.3 'Inter', sans-serif;
+      padding: 13px 6px 13px 20px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .staff-flag-open::before {
+      content: '';
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--slate);
+    }
+
+    .staff-flag:hover {
+      background: #4ccb88;
+    }
+
+    .staff-flag-x {
+      flex: none;
+      width: 34px;
+      height: 34px;
+      margin-right: 8px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(28, 43, 43, 0.14);
+      color: var(--slate);
+      font: 400 18px/1 'Inter', sans-serif;
+      cursor: pointer;
+    }
+
+    .staff-flag-x:hover {
+      background: rgba(28, 43, 43, 0.24);
+    }
+
+    .staff-flag button:focus-visible {
+      outline: 3px solid var(--slate);
+      outline-offset: 2px;
+    }
+
+    .modal.staff {
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+    }
+
+    .modal.staff .consent {
+      font-size: 12px;
+      color: var(--text-light);
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 560px) {
+      .staff-flag {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        justify-content: space-between;
+      }
+
+      .staff-flag-open {
+        font-size: 13px;
+        padding-left: 16px;
+      }
+
+      .modal.staff {
+        padding: 32px 22px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .staff-flag {
+        transition: none;
       }
     }
   </style>
@@ -2899,6 +3008,64 @@
     </div>
   </div>
 
+
+  <!-- DOCTORS AND NURSES WAITLIST -->
+  <div class="staff-flag" id="staff-flag" role="complementary" aria-label="Doctors and nurses waitlist">
+    <button class="staff-flag-open" type="button" onclick="openStaffModal()">Doctors and nurses: join our app waitlist</button>
+    <button class="staff-flag-x" type="button" aria-label="Hide this message" onclick="hideStaffFlag()">×</button>
+  </div>
+
+  <div class="modal-overlay" id="modal-staff" onclick="if (event.target === this) closeStaffModal()">
+    <div class="modal staff" role="dialog" aria-modal="true" aria-labelledby="staff-title">
+      <button class="modal-close" type="button" aria-label="Close" onclick="closeStaffModal()">×</button>
+      <div id="staff-form-content">
+        <h3 id="staff-title">Join the doctors and nurses waitlist</h3>
+        <p>We are building an app for health workers. Leave your details and we will contact you when it is ready.</p>
+        <div class="modal-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="staff-first-name">First Name</label>
+              <input type="text" id="staff-first-name" autocomplete="given-name">
+            </div>
+            <div class="form-group">
+              <label for="staff-last-name">Last Name</label>
+              <input type="text" id="staff-last-name" autocomplete="family-name">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="staff-email">Email Address</label>
+            <input type="email" id="staff-email" autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label for="staff-phone">Phone Number (WhatsApp if you have one)</label>
+            <input type="tel" id="staff-phone" placeholder="+234 800 000 0000" autocomplete="tel">
+          </div>
+          <div class="form-group">
+            <label for="staff-role">I am a</label>
+            <select id="staff-role">
+              <option value="">Select...</option>
+              <option>Doctor</option>
+              <option>Nurse</option>
+              <option>Other health worker</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="staff-workplace">Where do you work? (optional)</label>
+            <input type="text" id="staff-workplace" autocomplete="organization">
+          </div>
+          <p id="staff-error" role="alert" style="color:#D14343; font-size:13px; display:none; margin-top:-8px;"></p>
+          <button class="btn-submit" type="button" id="staff-submit" onclick="submitStaff()">Join the Waitlist</button>
+          <p class="consent">By joining, you agree that Swifthealthcare Technologies Ltd may contact you about the app.</p>
+        </div>
+      </div>
+      <div class="modal-success" id="staff-success">
+        <div class="check">✅</div>
+        <h4>You are on the list</h4>
+        <p>Thank you. We will contact you when the app is ready.</p>
+      </div>
+    </div>
+  </div>
+
   <script>
     // EHR Demo Navigation
     function showView(viewName, navEl) {
@@ -3061,6 +3228,124 @@
       el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
       observer.observe(el);
     });
+  </script>
+
+  <script>
+    // Doctors and nurses waitlist: floating flag and form
+    (function () {
+      var flag = document.getElementById('staff-flag');
+      var lastFocus = null;
+      function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      function write(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage blocked */ } }
+
+      if (!read('staffWaitlistJoined') && !read('staffFlagHidden')) {
+        setTimeout(function () { flag.classList.add('show'); }, 2500);
+      } else {
+        flag.style.display = 'none';
+      }
+
+      window.hideStaffFlag = function () {
+        flag.classList.remove('show');
+        write('staffFlagHidden', '1');
+      };
+
+      window.openStaffModal = function () {
+        lastFocus = document.activeElement;
+        document.getElementById('modal-staff').classList.add('open');
+        document.body.style.overflow = 'hidden';
+        document.getElementById('staff-first-name').focus();
+      };
+
+      window.closeStaffModal = function () {
+        document.getElementById('modal-staff').classList.remove('open');
+        document.body.style.overflow = '';
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+        setTimeout(function () {
+          document.getElementById('staff-form-content').style.display = 'block';
+          document.getElementById('staff-success').style.display = 'none';
+        }, 300);
+      };
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && document.getElementById('modal-staff').classList.contains('open')) closeStaffModal();
+      });
+
+      window.submitStaff = async function () {
+        var first = document.getElementById('staff-first-name').value.trim();
+        var last = document.getElementById('staff-last-name').value.trim();
+        var email = document.getElementById('staff-email').value.trim();
+        var phone = document.getElementById('staff-phone').value.trim();
+        var role = document.getElementById('staff-role').value;
+        var workplace = document.getElementById('staff-workplace').value.trim();
+        var err = document.getElementById('staff-error');
+        var btn = document.getElementById('staff-submit');
+        err.style.display = 'none';
+
+        if (!first || !last || !email || !phone || !role) {
+          err.textContent = 'Please fill in your name, email, phone number and role.';
+          err.style.display = 'block';
+          return;
+        }
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+          err.textContent = 'Please enter a valid email address.';
+          err.style.display = 'block';
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Submitting...';
+
+        // Saved in the same Supabase table as the demo requests, marked as an individual.
+        var save = fetch(SUPABASE_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify({
+            first_name: first,
+            last_name: last,
+            email: email,
+            phone: phone,
+            facility_name: workplace || 'Not given',
+            facility_type: role + ' (individual)'
+          })
+        }).then(function (r) { if (!r.ok) return r.text().then(function (t) { throw new Error(t); }); });
+
+        // Also emailed to the company inbox, so a request is never lost if one of the two fails.
+        var mail = fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            access_key: '089ae951-99c2-49d6-81fa-72ae1a93e113',
+            subject: 'Health worker waitlist: ' + role + ' ' + first + ' ' + last,
+            from_name: 'SwiftCare website',
+            name: first + ' ' + last,
+            email: email,
+            phone: phone,
+            role: role,
+            workplace: workplace || 'Not given'
+          })
+        }).then(function (r) { if (!r.ok) throw new Error('Email failed: ' + r.status); });
+
+        var results = await Promise.allSettled([save, mail]);
+        results.forEach(function (r) { if (r.status === 'rejected') console.error('Waitlist step failed:', r.reason); });
+
+        if (results.some(function (r) { return r.status === 'fulfilled'; })) {
+          write('staffWaitlistJoined', '1');
+          flag.classList.remove('show');
+          document.getElementById('staff-form-content').style.display = 'none';
+          document.getElementById('staff-success').style.display = 'block';
+        } else {
+          err.textContent = 'Your details did not send. Please check your connection and try again.';
+          err.style.display = 'block';
+        }
+        btn.disabled = false;
+        btn.textContent = 'Join the Waitlist';
+      };
+    })();
   </script>
 </body>
 
