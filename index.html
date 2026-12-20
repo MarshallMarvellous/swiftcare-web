@@ -3179,7 +3179,8 @@
       </div>
       <div class="footer-col">
         <h5>Products</h5>
-        <a href="#services">Electronic Health Records</a>
+        <a href="electronic-health-records-nigeria.html">Electronic Health Records</a>
+        <a href="hospital-management-system-nigeria.html">Hospital Management System</a>
         <a href="#services">Patient Navigation App</a>
         <a href="#services">Analytics Dashboard</a>
         <a href="#demo">Live Demo</a>
@@ -3604,6 +3605,12 @@
         btn.textContent = 'Join the Waitlist';
       };
     })();
+  </script>
+  <script>
+    // Open the demo form when a page links here with ?demo=1
+    if (/[?&]demo=1/.test(location.search)) {
+      window.addEventListener('load', function () { setTimeout(function () { openModal(); }, 400); });
+    }
   </script>
 </body>
 
